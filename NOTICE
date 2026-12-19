@@ -1,0 +1,13 @@
+buckette-notifier
+Copyright 2026 buckette
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+crypto-kat/vectors holds subsets of published test vectors, copied
+verbatim: NIST's Cryptographic Algorithm Validation Program files (a work
+of the United States government) and the test vectors of RFC 8032 and
+RFC 7748 (IETF). crypto-kat/vectors/README.md says where each comes from.
+
+tramaj-libraries/documents/buckette-logo.png is the buckette logo. The
+licence above covers the file; it grants no right to use the buckette name
+or logo to identify another product or service.

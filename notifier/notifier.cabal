@@ -1,0 +1,131 @@
+cabal-version:      3.4
+name:               notifier
+version:            0.1.0.0
+synopsis:           Standalone webhook/callback receiver-fleet service (phase 1: no control-plane integration yet)
+license:            Apache-2.0
+build-type:         Simple
+extra-source-files:
+  migrations/*.sql
+
+common defaults
+  default-language:   GHC2021
+  default-extensions:
+    DeriveAnyClass
+    DerivingStrategies
+    OverloadedStrings
+  ghc-options:        -Wall -Wno-name-shadowing
+
+library
+  import:           defaults
+  hs-source-dirs:   src
+  exposed-modules:
+    Notifier.AdminSecret
+    Notifier.API.Definition
+    Notifier.API.Forwarders
+    Notifier.API.Handlers
+    Notifier.App
+    Notifier.Crypto
+    Notifier.DB.Forwarders
+    Notifier.DB.Pool
+    Notifier.DB.Queries
+    Notifier.DB.Schema
+    Notifier.Forward.Buckette
+    Notifier.Forward.Ingress
+    Notifier.Forward.Send
+    Notifier.Forward.Target
+    Notifier.Forward.Template
+    Notifier.Forward.Throttle
+    Notifier.Forward.Worker
+    Notifier.Metadata
+    Notifier.Migrate
+    Notifier.Types
+    Notifier.Types.Forwarders
+    Notifier.Wayfinding
+  build-depends:
+    , base                  ^>=4.20
+    , aeson                 >=2.1
+    , async                 >=2.2
+    , base16-bytestring     >=1.0
+    , base64-bytestring     >=1.2
+    , bytestring            >=0.11
+    , containers            >=0.6
+    , crypton               >=1.0
+    , cryptohash-sha256     >=0.11
+    , deepseq               >=1.4
+    , file-embed            >=0.0.15
+    , http-api-data         >=0.5
+    , http-client           >=0.7
+    , http-client-tls       >=0.3
+    , monad-logger          >=0.3
+    , path-pieces           >=0.2
+    , persistent            >=2.14
+    , persistent-postgresql >=2.13
+    , postgresql-simple     >=0.6
+    , process               >=1.6
+    , ram                   >=0.20
+    , resource-pool         >=0.2
+    , scientific            >=0.3
+    , http-media            >=0.8
+    , http-types            >=0.12
+    , servant               >=0.20
+    , servant-server        >=0.20
+    , tagged                >=0.8
+    , text                  >=2.0
+    , time                  >=1.12
+    , tramaj-hs
+    , tramaj-libraries
+    , uuid                  >=1.3
+    , wai                   >=3.2
+    , wai-extra             >=3.1.1
+
+executable notifier
+  import:           defaults
+  main-is:          Main.hs
+  hs-source-dirs:   app
+  ghc-options:      -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+    , base            ^>=4.20
+    , async           >=2.2
+    , bytestring      >=0.11
+    , http-types      >=0.12
+    , crypto-kat
+    , notifier
+    , persistent-postgresql >=2.13
+    , servant
+    , servant-server  >=0.20
+    , text            >=2.0
+    , wai             >=3.2
+    , wai-cors        >=0.2
+    , warp            >=3.3
+
+-- Pure tests of the forwarder templates: the layout and its escaping, the
+-- evaluation budget and the fallback. Named
+-- notifier-unit, not unit: cabal.project builds every package, and a
+-- second component called `unit` would make `cabal test unit` ambiguous.
+-- Not built by the image (it builds exe:notifier only).
+test-suite notifier-unit
+  import:           defaults
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test/unit
+  main-is:          Main.hs
+  other-modules:
+    Notifier.AdminSecretSpec
+    Notifier.ChannelTokenSpec
+    Notifier.DB.PoolSpec
+    Notifier.Forward.ThrottleSpec
+  ghc-options:      -threaded
+  build-depends:
+    , base
+    , aeson
+    , bytestring
+    , base16-bytestring
+    , hspec             >=2.7
+    , notifier
+    , persistent
+    , persistent-postgresql
+    , postgresql-simple
+    , resource-pool
+    , text
+    , time
+    , transformers
+    , tramaj-libraries

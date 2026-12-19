@@ -1,0 +1,1607 @@
+{
+  "about": [
+    "One delivered envelope per event of the notifier's default forwarder sets (Notifier.Forward.Buckette.defaultEvents, the union over targets), in that order, then one per other event a forwarder can be set to send, in the order of the Index of buckette-core's events reference (docs/events.md, served as GET /help/events): every delivered event but webhook.test. What a forwarder template's preview, save check and test message run on.",
+    "Each envelope is as core delivers it to the integrations webhook (docs/events.md, \"The envelope every delivery has\"), webhook_metadata included: the context builder (TramajLibraries.Forwarder.forwarderContext) is what removes it, and these samples are how that is tested.",
+    "details carry the keys docs/events.md lists for the event, with what core writes when the request carried it: a claim's value, a consume class's class, floor and reason. An event with two shapes (claim.granted synchronous or queued, ...) has one sample, of the shape docs/events.md lists first, except the claim.* events, whose samples are the queued (scheduler) shape, which names the claim by claim_id. bucket.transfer_shortfall is a refused POST /transfers in Strict mode (mode \"strict\", with the request's transaction_id); the line an automatic top-up writes says mode and source \"topup\" and has no transaction_id (docs/events.md). bucket.decommissioned has no bucket_metadata, as core sends it (the bucket's row is gone). The low_balance amount is fractional on purpose (12.5 is a float in a template, 12 an integer).",
+    "Kept in sync with the events reference by a check in buckette's repository: every event has a section in docs/events.md, every details key is named in one of that section's details bullets, every default event has a sample and they come first, every delivered event of the page's Index has one, and no event has two. Embedded at build time by TramajLibraries.Forwarder.Samples (embedFile, which tracks the file)."
+  ],
+  "samples": [
+    {
+      "event": "bucket.low_balance",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "tokens",
+        "level": "low",
+        "amount": 12.5,
+        "fraction": 6.25,
+        "balance": {
+          "tokens": 12.5,
+          "requests": 40
+        },
+        "next_refill_at": "2026-10-22T10:00:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.critical_balance",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "tokens",
+        "level": "critical",
+        "amount": 12,
+        "fraction": 4,
+        "balance": {
+          "tokens": 12,
+          "requests": 40
+        },
+        "next_refill_at": "2026-10-22T10:00:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.depleted",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "requests",
+        "level": "depleted",
+        "amount": 0,
+        "fraction": 0,
+        "balance": {
+          "tokens": 180,
+          "requests": 0
+        },
+        "next_refill_at": "2026-10-22T10:00:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.overage",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "usd_cents",
+        "level": "overage",
+        "amount": -350,
+        "fraction": null,
+        "balance": {
+          "usd_cents": -350
+        },
+        "next_refill_at": null
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.overage_cleared",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "usd_cents",
+        "level": "normal",
+        "amount": 120,
+        "fraction": null,
+        "balance": {
+          "usd_cents": 120
+        },
+        "next_refill_at": null
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.balance_recovered",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "tokens",
+        "previous_level": "critical",
+        "level": "normal",
+        "amount": 180,
+        "fraction": 60,
+        "balance": {
+          "tokens": 180,
+          "requests": 40
+        },
+        "next_refill_at": "2026-10-22T10:00:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.unspent_expiring",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reset_at": "2026-10-22T10:30:00Z",
+        "seconds_until_reset": 3600,
+        "lead_seconds": 3600,
+        "expiring": {
+          "carryover": {
+            "tokens": 40
+          }
+        },
+        "balance": {
+          "tokens": 40
+        },
+        "projected": {
+          "projected_unspent_share": 0.05,
+          "window_seconds": 3600,
+          "dimensions": {
+            "tokens": {
+              "balance": 27.5,
+              "consumed_in_window": 12.5,
+              "queued": 0,
+              "rate_per_second": 0.003472222222222222,
+              "forfeited": 27.5,
+              "dose": 300,
+              "share_of_dose": 0.09166666666666666,
+              "warns": true
+            }
+          }
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.replenish_discarded",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "source": "periodic",
+        "discarded": {
+          "carryover": {
+            "tokens": 40
+          }
+        },
+        "credited": {
+          "tokens": 300
+        },
+        "balance": {
+          "tokens": 300
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.consume_shortfall",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "requested": {
+          "tokens": 500,
+          "requests": 1
+        },
+        "shortfall": {
+          "tokens": 120
+        },
+        "available": {
+          "requests": 1
+        },
+        "mode": "strict",
+        "idempotency_key": "job-4711-step-2",
+        "class": "batch",
+        "floor": {
+          "tokens": 400
+        },
+        "reason": "protected"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reserve_shortfall",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "requested": {
+          "tokens": 800
+        },
+        "shortfall": {
+          "tokens": 150.5
+        },
+        "available": {},
+        "mode": "strict",
+        "transaction_id": "job-4711-hold"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.claim_shortfall",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "requested": {
+          "tokens": 500,
+          "requests": 1
+        },
+        "shortfall": {
+          "tokens": 120
+        },
+        "available": {
+          "requests": 1
+        },
+        "mode": "strict",
+        "claim_id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "strategy": "all_of",
+        "targets": [
+          "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+          "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b"
+        ],
+        "metadata": {
+          "job": "job-4711"
+        },
+        "class": "batch",
+        "value": {
+          "credits": 340
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.transfer_shortfall",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-11-09T09:30:00Z",
+      "details": {
+        "requested": {
+          "tokens": 500
+        },
+        "shortfall": {
+          "tokens": 120
+        },
+        "available": {},
+        "mode": "strict",
+        "to_bucket_id": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "transaction_id": "job-4711-move"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.depletion_projected",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "curve": {
+          "shape": "linear"
+        },
+        "next_refill_at": "2026-10-23T00:00:00Z",
+        "seconds_until_refill": 52200,
+        "period_seconds": 86400,
+        "window_seconds": 8640,
+        "margin_seconds": 3600,
+        "short": {
+          "tokens": {
+            "available": 300,
+            "consumed_in_window": 120,
+            "rate_per_second": 0.013888888888888888,
+            "empty_at": "2026-10-22T15:30:00Z",
+            "seconds_before_refill": 30600,
+            "projection": "curve",
+            "curve_per_share": 1200
+          }
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.created",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "cbrParentId": null,
+        "cbrResources": {
+          "tokens": {
+            "raCurrent": 1800,
+            "raMaximum": 1800,
+            "raReserved": 0,
+            "raUnit": "tokens",
+            "raMode": "Locking",
+            "raAvailable": 1800
+          },
+          "requests": {
+            "raCurrent": 40,
+            "raMaximum": 40,
+            "raReserved": 0,
+            "raUnit": "requests",
+            "raMode": "Locking",
+            "raAvailable": 40
+          }
+        },
+        "cbrMetadata": {
+          "buckette/bucket-title": "Nightly crawl",
+          "team": "data"
+        },
+        "cbrExpiresAt": null,
+        "cbrIdempotencyKey": "create-nightly-crawl"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.consumed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "tag": "ConsumeSuccess",
+        "coConsumed": {
+          "tokens": 120.5,
+          "requests": 1
+        },
+        "coRemaining": {
+          "tokens": 179.5,
+          "requests": 39
+        },
+        "coReceipt": null,
+        "coProtection": {
+          "cpClass": "batch",
+          "cpFloor": {
+            "tokens": 100
+          },
+          "cpProtected": false
+        },
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.transferred",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "tag": "TransferSuccess",
+        "toMoved": {
+          "tokens": 200
+        },
+        "toSourceRemaining": {
+          "tokens": 1600
+        },
+        "toDestinationBalance": {
+          "tokens": 250
+        },
+        "toReceipt": null,
+        "toProtection": null,
+        "from_bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+        "to_bucket_id": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "transfer_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+        "metadata": {
+          "reason": "weekend crawl"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.split",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "srChildId": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "srParentRemaining": {
+          "tokens": {
+            "raCurrent": 1300,
+            "raMaximum": 1800,
+            "raReserved": 0,
+            "raUnit": "tokens",
+            "raMode": "Locking",
+            "raAvailable": 1300
+          },
+          "requests": {
+            "raCurrent": 40,
+            "raMaximum": 40,
+            "raReserved": 0,
+            "raUnit": "requests",
+            "raMode": "Locking",
+            "raAvailable": 40
+          }
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reclaimed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "rrReclaimed": {
+          "tokens": 250
+        },
+        "rrDescendantsReclaimed": 0,
+        "rrParentId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.deleted",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bdsBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+        "bdsParentId": null,
+        "bdsRequestedAt": "2026-10-22T09:30:00Z",
+        "bdsRequestedBy": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "bdsSubtreeSize": 3,
+        "bdsReclaimed": {},
+        "bdsDropped": {
+          "tokens": 300
+        },
+        "bdsApiKeysRevoked": 2,
+        "bdsReservationsVoided": 0,
+        "bdsPurgedRows": 0,
+        "bdsRemainingRows": 1240,
+        "bdsDecommissionedAt": null
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.decommissioned",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "subtree_size": 3
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.archived",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reason": "expired",
+        "remainder": {
+          "tokens": 40
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.frozen",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "previous_status": "Active",
+        "status": "Frozen",
+        "actor": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "descendants": 2,
+        "reason": "billing dispute"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.unfrozen",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "previous_status": "Frozen",
+        "status": "Active",
+        "actor": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.replenished",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "source": "periodic",
+        "amounts": {
+          "tokens": 1800
+        },
+        "discarded": {
+          "carryover": {
+            "tokens": 40
+          }
+        },
+        "balance": {
+          "tokens": 1800,
+          "requests": 40
+        },
+        "next_refill_at": "2026-10-23T09:30:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.poll_failed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "failures": 5,
+        "outcome": "http_status",
+        "detail": "HTTP 503",
+        "pollHost": "usage.example.com"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.overflow",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "dimension": "tokens",
+        "level": "overflow",
+        "amount": 1850,
+        "fraction": 102.777778,
+        "balance": {
+          "tokens": 1850,
+          "requests": 40
+        },
+        "next_refill_at": "2026-10-22T10:00:00Z"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reserved",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "tag": "ReserveSuccess",
+        "rsReservation": {
+          "rvId": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+          "rvBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+          "rvAmounts": {
+            "tokens": 300
+          },
+          "rvCreatedAt": "2026-10-22T09:30:00Z",
+          "rvExpiresAt": "2026-10-22T09:45:00Z",
+          "rvStatus": "active",
+          "rvTransactionId": "job-4711-hold",
+          "rvMetadata": {
+            "job": "job-4711"
+          },
+          "rvApiKeyId": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+          "rvOutcome": null,
+          "rvSettlementMetadata": null
+        },
+        "rsCommitToken": null
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reservation_grown",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "tokens": 100
+        },
+        "held_amounts": {
+          "tokens": 400
+        },
+        "expires_at": "2026-10-22T09:45:00Z",
+        "class": "batch",
+        "transaction_id": "job-4711-grow-1"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reservation_committed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "tokens": 350
+        },
+        "held_amounts": {
+          "tokens": 400
+        },
+        "metadata": {
+          "settled_by": "worker-7"
+        },
+        "reservation_metadata": {
+          "job": "job-4711"
+        },
+        "class": "batch"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.overrun",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "credits": 35
+        },
+        "held_amounts": {
+          "credits": 30
+        },
+        "metadata": {
+          "settled_by": "worker-7"
+        },
+        "reservation_metadata": {
+          "job": "job-4711"
+        },
+        "class": "batch",
+        "overrun": {
+          "credits": 20
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reservation_cancelled",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "tokens": 400
+        },
+        "metadata": {
+          "job": "job-4711"
+        },
+        "class": "batch"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reservation_released",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "requests": 1
+        },
+        "outcome": "done",
+        "metadata": {
+          "worker": "worker-7"
+        },
+        "reservation_metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reservation_expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "reservation_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+        "amounts": {
+          "tokens": 400
+        },
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.resources_available",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "amounts": {
+          "tokens": 500
+        },
+        "source": "async",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.consume_expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "requested": {
+          "tokens": 500
+        },
+        "reason": "deadline",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.reserve_expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "requested": {
+          "tokens": 500
+        },
+        "reason": "deadline",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bucket.transfer_expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "from_bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+        "to_bucket_id": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "requested": {
+          "tokens": 200
+        },
+        "reason": "deadline",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.granted",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "claim_id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "grants": [
+          {
+            "cgBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "cgConsumed": {
+              "tokens": 500
+            },
+            "cgRemaining": {
+              "tokens": 1300
+            }
+          },
+          {
+            "cgBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "cgConsumed": {
+              "seats": 1
+            },
+            "cgRemaining": {
+              "seats": 3
+            }
+          }
+        ],
+        "source": "scheduler",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 500
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.resources_available",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "claim_id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "grants": [
+          {
+            "cgBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "cgConsumed": {
+              "tokens": 500
+            },
+            "cgRemaining": {
+              "tokens": 1300
+            }
+          },
+          {
+            "cgBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "cgConsumed": {
+              "seats": 1
+            },
+            "cgRemaining": {
+              "seats": 3
+            }
+          }
+        ],
+        "source": "scheduler",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 500
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "claim_id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "targets": [
+          {
+            "ctBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "ctAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "ctBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "ctAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "reason": "deadline elapsed",
+        "never_fits": [
+          {
+            "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "dimension": "tokens",
+            "requested": 500,
+            "maximum": 400
+          }
+        ],
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 340
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.cancelled",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "claim_id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "targets": [
+          {
+            "ctBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "ctAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "ctBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "ctAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "cancelled_by": {
+          "kind": "api_key",
+          "api_key_id": "4c2d1e0f-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+          "api_key_name": "ops-desk"
+        },
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 340
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.reserved",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "claim_reservation_id": "6b7c8d9e-0f1a-4b2c-9d3e-4f5a6b7c8d9e",
+        "grants": [
+          {
+            "crgBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "crgAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "crgBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "crgAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "source": "scheduler",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 500
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.reservation_available",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "grants": [
+          {
+            "crgBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "crgAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "crgBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "crgAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "source": "scheduler",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 500
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.reservation_expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "targets": [
+          {
+            "ctBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "ctAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "ctBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "ctAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "reason": "deadline elapsed",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 340
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "claim.reservation_cancelled",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "pending_id": "8d9e0f1a-2b3c-4d4e-8f5a-6b7c8d9e0f1a",
+        "targets": [
+          {
+            "ctBucketId": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+            "ctAmounts": {
+              "tokens": 500
+            }
+          },
+          {
+            "ctBucketId": "9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b",
+            "ctAmounts": {
+              "seats": 1
+            }
+          }
+        ],
+        "cancelled_by": {
+          "kind": "api_key",
+          "api_key_id": "4c2d1e0f-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+          "api_key_name": "ops-desk"
+        },
+        "metadata": {
+          "job": "job-4711"
+        },
+        "value": {
+          "credits": 340
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "auction.round_cleared",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "round_id": "0f1a2b3c-4d5e-4f6a-8b7c-8d9e0f1a2b3c",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "seq": 12,
+        "lot": 100,
+        "allocated": 80,
+        "clearing_price": 2.5,
+        "proceeds": 200,
+        "pricing": "uniform",
+        "price_unit": "credits",
+        "bid_count": 4
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.placed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "units": 40,
+        "remaining": 40,
+        "price": 3,
+        "price_unit": "credits",
+        "min_units": 10,
+        "expires_at": "2026-10-23T09:30:00Z",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.changed",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "units": 40,
+        "remaining": 40,
+        "price": 3.5,
+        "price_unit": "credits",
+        "min_units": 10,
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.cancelled",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "units": 40,
+        "remaining": 40,
+        "price": 3.5,
+        "price_unit": "credits",
+        "metadata": {
+          "job": "job-4711"
+        },
+        "reason": "cancelled_by_bidder"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.expired",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "units": 40,
+        "remaining": 40,
+        "price": 3.5,
+        "price_unit": "credits",
+        "metadata": {
+          "job": "job-4711"
+        }
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.won",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "round_id": "0f1a2b3c-4d5e-4f6a-8b7c-8d9e0f1a2b3c",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "price": 3.5,
+        "price_unit": "credits",
+        "units_awarded": 40,
+        "price_paid": 2.5,
+        "award_bucket_id": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d",
+        "remaining": 0,
+        "outcome": "won"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    },
+    {
+      "event": "bid.outbid",
+      "tenant_id": "7c1e2a4b-0d3f-4e5a-9b6c-1a2b3c4d5e6f",
+      "bucket_id": "3f9d8c7b-6a5e-4d3c-8b2a-1f0e9d8c7b6a",
+      "timestamp": "2026-10-22T09:30:00Z",
+      "details": {
+        "bid_id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+        "auction_id": "4e5f6a7b-8c9d-4e0f-9a1b-2c3d4e5f6a7b",
+        "auction_kind": "quantity",
+        "round_id": "0f1a2b3c-4d5e-4f6a-8b7c-8d9e0f1a2b3c",
+        "bidder": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+        "price": 2,
+        "price_unit": "credits",
+        "clearing_price": 2.5,
+        "remaining": 40,
+        "outcome": "outbid"
+      },
+      "bucket_metadata": {
+        "buckette/bucket-title": "Nightly crawl",
+        "team": "data"
+      },
+      "webhook_metadata": {
+        "buckette/hosted-notifier": {
+          "notifier_channel_id": "0b5e7a1c-2d4f-4a6b-8c9d-0e1f2a3b4c5d"
+        }
+      }
+    }
+  ]
+}

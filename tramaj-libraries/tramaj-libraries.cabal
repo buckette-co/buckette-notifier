@@ -1,0 +1,69 @@
+cabal-version:      3.4
+name:               tramaj-libraries
+version:            0.1.0.0
+synopsis:           The first-party Tramaj libraries and the forwarder template contract
+description:
+  The @buckette\/*@ Tramaj libraries (logo, open-bucket, console), the dialect
+  every host evaluates templates with, and what a forwarder template is given
+  and must produce: the context builder, the contents decoder and its limits,
+  the save check, the sample events and one starter template per target.
+  Shared by control-plane and the notifier, and held equal to the Console's
+  PureScript twin by @test\/forwarder-corpus.json@.
+  Knows nothing of either service: no budgetz or control-plane import.
+license:            Apache-2.0
+build-type:         Simple
+extra-source-files:
+  documents/invoice.tramaj
+  documents/factur-x.tramaj
+  documents/buckette-logo.png
+  samples/forwarder-events.json
+  test/forwarder-corpus.json
+  test/documents-corpus.json
+
+common defaults
+  default-language:   GHC2021
+  default-extensions:
+    DerivingStrategies
+    DeriveAnyClass
+    LambdaCase
+    OverloadedStrings
+  ghc-options:        -Wall -Wno-name-shadowing
+
+-- Every module is exposed, none is an other-module: the images' dependency
+-- layer stubs this package from its exposed-modules list (the Containerfiles'
+-- awk), and a missing other-module would fail that layer.
+library
+  import:           defaults
+  hs-source-dirs:   src
+  exposed-modules:
+    TramajLibraries.Dialect
+    TramajLibraries.Documents
+    TramajLibraries.Forwarder
+    TramajLibraries.Forwarder.Samples
+    TramajLibraries.Libraries
+  build-depends:
+    , aeson       >=2.1
+    , base        ^>=4.20
+    , bytestring  >=0.11
+    , containers  >=0.6
+    , deepseq     >=1.4
+    , file-embed  >=0.0.15
+    , megaparsec  >=9.0
+    , text        >=2.0
+    , tramaj-hs
+
+test-suite tramaj-libraries-unit
+  import:           defaults
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Main.hs
+  build-depends:
+    , aeson
+    , base
+    , bytestring
+    , containers
+    , deepseq
+    , hspec             >=2.7
+    , text
+    , tramaj-hs
+    , tramaj-libraries

@@ -1,0 +1,193 @@
+[
+  {
+    "tlActions": [],
+    "tlDescription": "The buckette wordmark, as text in the Console's brand face. Use: import(\"buckette/logo\", {}).rendered",
+    "tlName": "buckette/logo",
+    "tlParameters": [],
+    "tlSource": ".span(class: \"brand-mark\", \"buckette\")"
+  },
+  {
+    "tlActions": [
+      "buckette:open-bucket"
+    ],
+    "tlDescription": "A button that opens a bucket in the Console. Use: import(\"buckette/open-bucket\", {\"bucket\": $b.bucketId, \"label\": \"Open\"}).rendered. In a list, bind it once and give the parameters per item: @open=import(\"buckette/open-bucket\", {}) then $open({\"bucket\": $b.bucketId, \"label\": $b.bucketTitle}).rendered",
+    "tlName": "buckette/open-bucket",
+    "tlParameters": [
+      {
+        "tlpDescription": "The bucket's id, a string.",
+        "tlpName": "bucket"
+      },
+      {
+        "tlpDescription": "The button's text.",
+        "tlpName": "label"
+      }
+    ],
+    "tlSource": ".button(action(\"on-click\", \"buckette:open-bucket\", {\"bucket\": $ctx.bucket}), $ctx.label)"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "Links into the buckette Console for the event a forwarder template is given. Use: import(\"buckette/console\", {\"console\": $ctx.console, \"event\": $ctx.event}).rendered, the bucket's page or null. Bound once (@console = import(\"buckette/console\", {\"console\": $ctx.console, \"event\": $ctx.event})), it gives $console.vals.bucket-url, $console.vals.tenant-url and $console.vals.bucket-url-of(<bucket id>) for another bucket of the tenant; each is null when the Console URL or an id it needs is missing.",
+    "tlName": "buckette/console",
+    "tlParameters": [
+      {
+        "tlpDescription": "An object whose url is the Console's address without a trailing /, or null.",
+        "tlpName": "console"
+      },
+      {
+        "tlpDescription": "The event envelope; tenant_id and bucket_id are read from it.",
+        "tlpName": "event"
+      }
+    ],
+    "tlSource": "@bucket-url-of = (id) => branch(lookup($ctx.console, \"url\", null) <> \"/console/\" <> lookup($ctx.event, \"tenant_id\", null) <> \"/bucket/\" <> $id, or(eq(lookup($ctx.console, \"url\", null), null), eq(lookup($ctx.event, \"tenant_id\", null), null), eq($id, null)), null)\n@tenant-url = branch(lookup($ctx.console, \"url\", null) <> \"/console/\" <> lookup($ctx.event, \"tenant_id\", null), or(eq(lookup($ctx.console, \"url\", null), null), eq(lookup($ctx.event, \"tenant_id\", null), null)), null)\n@bucket-url = $bucket-url-of(lookup($ctx.event, \"bucket_id\", null))\n$bucket-url\n"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "A bar per bucket: how much of one dimension's capacity has been used. Use in a Template widget: import(\"buckette/consumption-bars\", {\"buckets\": $ctx.buckets, \"dimension\": \"tokens\"}).rendered. A bucket without the dimension is left out; one without a capacity says \"no limit\" instead of a bar. What a bucket moved to its sub-buckets in the same list (the sum of their capacities) is an allocation, not use: its bar is drawn against what it kept, and the moved part is said in words. A bar is coloured by the share used: under 75 %, from 75 %, from 90 %.",
+    "tlName": "buckette/consumption-bars",
+    "tlParameters": [
+      {
+        "tlpDescription": "The buckets to draw, as a Template widget's $ctx.buckets gives them (bucketTitle or bucketId, and bucketResources).",
+        "tlpName": "buckets"
+      },
+      {
+        "tlpDescription": "The dimension to draw, a string such as \"tokens\".",
+        "tlpName": "dimension"
+      }
+    ],
+    "tlSource": "@dim = $ctx.dimension\n@amount = (x) => format-number($x, branch(2, eq(real(floor($x)), $x), 0), \",\")\n@cap-of = (b) => lookup(lookup($b.bucketResources, $dim, {}), \"raMaximum\", null)\n@held = filter($ctx.buckets, (b) => has($b.bucketResources, $dim))\n@children-of = (id) => filter($held, (c) => and(eq(lookup($c, \"bucketParentId\", null), $id), not(eq($cap-of($c), null))))\n@rows = map($held, (b) => {\n  \"name\": lookup($b, \"bucketTitle\", $b.bucketId),\n  \"left\": real(lookup($b.bucketResources, $dim, {}).raCurrent),\n  \"cap\": $cap-of($b),\n  \"split\": fold($children-of($b.bucketId), 0.0, (acc, c) => sum($acc, real($cap-of($c)))),\n  \"subs\": cardinality($children-of($b.bucketId))\n})\n@gap = (r) => sum(real($r.cap), negate($r.left))\n@moved = (r) => branch($r.split, lt($gap($r), 0.0), 0.0, gt($r.split, $gap($r)), $gap($r))\n@kept = (r) => sum(real($r.cap), negate($moved($r)))\n@used = (r) => sum($gap($r), negate($moved($r)))\n@ratio = (r) => quotient($used($r), $kept($r))\n@share = (r) => branch(product(100.0, $ratio($r)), lte($kept($r), 0.0), branch(100.0, gt($moved($r), 0.0), 0.0), gt($ratio($r), 1.0), 100.0, lt($ratio($r), 0.0), 0.0)\n@percent = (r) => branch(format-number(product(100.0, $ratio($r)), 0, \",\") <> \" %\", lte($kept($r), 0.0), \"no capacity\")\n@level = (pct) => branch(\"tl-bar-low\", gte($pct, 90.0), \"tl-bar-high\", gte($pct, 75.0), \"tl-bar-mid\")\n@sub-word = (r) => branch(\"`$r.subs` sub-buckets\", eq($r.subs, 1), \"its sub-bucket\")\n@moved-words = (r) => branch(\"`$amount($moved($r))` moved to `$sub-word($r)`\", eq($moved($r), real($r.cap)), \"all `$amount(real($r.cap))` moved to `$sub-word($r)`\")\n@limited = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track\", title: \"`$amount($used($r))` used of `$amount($kept($r))`\",\n    .span(class: \"tl-bar-fill \" <> $level($share($r)), style: \"width: `format-number($share($r), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", \"`$amount($used($r))` of `$amount($kept($r))` (`$percent($r)`)\"))\n@parent = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track\", title: branch(\"`$amount($used($r))` used of the `$amount($kept($r))` it kept; `$amount($moved($r))` of `$amount(real($r.cap))` was moved to `$sub-word($r)`, an allocation, not consumption\", lte($kept($r), 0.0), \"All `$amount(real($r.cap))` was moved to `$sub-word($r)`, an allocation, not consumption\"),\n    .span(class: \"tl-bar-fill \" <> $level($share($r)), style: \"width: `format-number($share($r), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", branch(\"`$amount($used($r))` of `$amount($kept($r))` kept (`$percent($r)`)\", lte($kept($r), 0.0), \"nothing kept\")),\n  .span(class: \"tl-bars-note\", \"`$moved-words($r)`: an allocation, not use\"))\n@unlimited = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track tl-bar-track-none\"),\n  .span(class: \"tl-bars-figure\", \"no limit, `$amount($r.left)` left\"))\n.div(class: \"tl-bars\",\n  branch(map($rows, (r) => branch(branch($limited($r), gt($moved($r), 0.0), $parent($r)), eq($r.cap, null), $unlimited($r))), eq(cardinality($rows), 0),\n    .p(class: \"tl-bars-empty\", \"No bucket here has the dimension `$dim`.\")))\n"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "A coloured dot and a label, for a traffic-light status. Use: import(\"buckette/status-dot\", {\"status\": \"green\", \"label\": \"All good\"}).rendered. status is green, amber, red or grey; any other value draws a hollow dot that says so. From a bucket: {\"status\": branch(\"green\", eq($b.bucketStatus, \"Depleted\"), \"red\", eq($b.bucketStatus, \"Frozen\"), \"grey\"), \"label\": $b.bucketTitle}",
+    "tlName": "buckette/status-dot",
+    "tlParameters": [
+      {
+        "tlpDescription": "green, amber, red or grey.",
+        "tlpName": "status"
+      },
+      {
+        "tlpDescription": "The text beside the dot.",
+        "tlpName": "label"
+      }
+    ],
+    "tlSource": "@s = $ctx.status\n@known = or(eq($s, \"green\"), eq($s, \"amber\"), eq($s, \"red\"), eq($s, \"grey\"))\n.span(class: branch(\"tl-dot tl-dot-unknown\", $known, \"tl-dot tl-dot-\" <> $s),\n  title: branch(\"Unknown status `$s`: use green, amber, red or grey\", $known, $s),\n  .span(class: \"tl-dot-mark\", \"aria-hidden\": \"true\"),\n  .span(class: \"tl-dot-label\", $ctx.label))\n"
+  },
+  {
+    "tlActions": [
+      "buckette:replenish-bucket"
+    ],
+    "tlDescription": "A button that opens the Console's Replenish panel for a bucket, with the dimension chosen; the amount is typed and confirmed there. Use: import(\"buckette/replenish-bucket\", {\"bucket\": $b.bucketId, \"dimension\": \"tokens\", \"label\": \"Replenish\"}).rendered. Works in a Template widget where its bucket actions are on (the connected tenant's monitors).",
+    "tlName": "buckette/replenish-bucket",
+    "tlParameters": [
+      {
+        "tlpDescription": "The bucket's id, a string.",
+        "tlpName": "bucket"
+      },
+      {
+        "tlpDescription": "The dimension to refill, a string.",
+        "tlpName": "dimension"
+      },
+      {
+        "tlpDescription": "The button's text.",
+        "tlpName": "label"
+      }
+    ],
+    "tlSource": ".button(action(\"on-click\", \"buckette:replenish-bucket\", {\"bucket\": $ctx.bucket, \"dimension\": $ctx.dimension}), $ctx.label)"
+  },
+  {
+    "tlActions": [
+      "buckette:freeze-bucket"
+    ],
+    "tlDescription": "A button that opens the Console's Emergency panel for a bucket, where it can be frozen (and drained); the freeze is confirmed there. Use: import(\"buckette/freeze-bucket\", {\"bucket\": $b.bucketId, \"label\": \"Freeze\"}).rendered. Works in a Template widget where its bucket actions are on (the connected tenant's monitors).",
+    "tlName": "buckette/freeze-bucket",
+    "tlParameters": [
+      {
+        "tlpDescription": "The bucket's id, a string.",
+        "tlpName": "bucket"
+      },
+      {
+        "tlpDescription": "The button's text.",
+        "tlpName": "label"
+      }
+    ],
+    "tlSource": ".button(action(\"on-click\", \"buckette:freeze-bucket\", {\"bucket\": $ctx.bucket}), $ctx.label)"
+  },
+  {
+    "tlActions": [
+      "buckette:open-bucket"
+    ],
+    "tlDescription": "A timeline of where time went: one glyph per bucket, on lanes, over a log time axis from ten years ago to now. Use in a Template widget: import(\"buckette/garden\", {\"buckets\": $ctx.buckets, \"dimension\": \"minutes\", \"lane\": \"lane\"}).rendered. A glyph sits at the bucket's last activity (bucketIdleDays), is sized by the hours that left the dimension (minutes / 60), and trails a tail back to when the bucket was created (bucketAgeDays); a bucket without the dimension is left out. The lane is the bucket's metadata value under the key given (\"other\" when absent); metadata to-finish: true draws an inner ring and worth-a-look: true a gold ring; under an hour draws hollow. The chips above name the busiest buckets quiet for a month or more. A click on a glyph opens the bucket, where bucket actions are on.",
+    "tlName": "buckette/garden",
+    "tlParameters": [
+      {
+        "tlpDescription": "The buckets to draw, as a Template widget's $ctx.buckets gives them (bucketTitle, bucketId, bucketMetadata, bucketResources, bucketAgeDays, bucketIdleDays).",
+        "tlpName": "buckets"
+      },
+      {
+        "tlpDescription": "The dimension whose consumption is the time spent, in minutes, a string such as \"minutes\".",
+        "tlpName": "dimension"
+      },
+      {
+        "tlpDescription": "The metadata key whose value is the bucket's lane, a string such as \"lane\".",
+        "tlpName": "lane"
+      }
+    ],
+    "tlSource": "@dim = $ctx.dimension\n@lane-key = $ctx.lane\n@pows = [{\"p\": 0.5, \"e\": -1.0}, {\"p\": 1.0, \"e\": 0.0}, {\"p\": 2.0, \"e\": 1.0}, {\"p\": 4.0, \"e\": 2.0}, {\"p\": 8.0, \"e\": 3.0}, {\"p\": 16.0, \"e\": 4.0}, {\"p\": 32.0, \"e\": 5.0}, {\"p\": 64.0, \"e\": 6.0}, {\"p\": 128.0, \"e\": 7.0}, {\"p\": 256.0, \"e\": 8.0}, {\"p\": 512.0, \"e\": 9.0}, {\"p\": 1024.0, \"e\": 10.0}, {\"p\": 2048.0, \"e\": 11.0}, {\"p\": 4096.0, \"e\": 12.0}]\n@frac-log = (f) => sum($f, product(0.34, $f, sum(1.0, negate($f))))\n@log2 = (x) => fold($pows, 0.0, (acc, t) => branch($acc, lte($t.p, $x), sum($t.e, $frac-log(sum(quotient($x, $t.p), -1.0)))))\n@clamp = (d) => branch($d, lt($d, 0.5), 0.5, gt($d, 3650.0), 3650.0)\n@lo = $log2(0.5)\n@hi = $log2(3650.0)\n@xpos = (d) => product(100.0, quotient(sum($hi, negate($log2($clamp($d)))), sum($hi, negate($lo))))\n@pct = (x) => format-number($x, 2, \"\") <> \"%\"\n@spent-of = (ra) => branch(negate(real($ra.raCurrent)), not(eq(lookup($ra, \"raMaximum\", null), null)), sum(real(lookup($ra, \"raMaximum\", 0)), negate(real($ra.raCurrent))))\n@hours-of = (ra) => quotient(branch($spent-of($ra), lt($spent-of($ra), 0.0), 0.0), 60.0)\n@rows = map(filter($ctx.buckets, (b) => has($b.bucketResources, $dim)), (b) => {\n  \"id\": $b.bucketId,\n  \"name\": $b.bucketTitle,\n  \"lane\": str(lookup($b.bucketMetadata, $lane-key, \"other\")),\n  \"hours\": $hours-of(lookup($b.bucketResources, $dim, {})),\n  \"age\": real($b.bucketAgeDays),\n  \"idle\": real($b.bucketIdleDays),\n  \"finish\": eq(lookup($b.bucketMetadata, \"to-finish\", false), true),\n  \"look\": eq(lookup($b.bucketMetadata, \"worth-a-look\", false), true)\n})\n@lane-names = sort-by(fold(map($rows, (r) => $r.lane), [], (acc, l) => branch(append($acc, $l), gt(cardinality(filter($acc, (x) => eq($x, $l))), 0), $acc)), (l) => $l)\n@lanes = fold($lane-names, [], (acc, l) => append($acc, {\"name\": $l, \"i\": cardinality($acc), \"rows\": sort-by-descending(filter($rows, (r) => eq($r.lane, $l)), (r) => $r.idle)}))\n@lane-index = (name) => fold($lanes, 0, (acc, l) => branch($acc, eq($l.name, $name), $l.i))\n@colour = (i) => \"tl-garden-c\" <> str(modulo($i, 6))\n@sqrt = (x) => fold([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], sum(1.0, quotient($x, 2.0)), (g, i) => quotient(sum($g, quotient($x, $g)), 2.0))\n@size = (h) => branch(sum(10.0, product(4.0, $sqrt($h))), gt(sum(10.0, product(4.0, $sqrt($h))), 48.0), 48.0)\n@ago = (d) => branch(\"`round($d)`d\", lt($d, 1.0), \"today\", gte($d, 365.0), \"`round(quotient($d, 365.0))`y\", gte($d, 60.0), \"`round(quotient($d, 30.0))`mo\", gte($d, 14.0), \"`round(quotient($d, 7.0))`w\")\n@when = (d) => branch(\"`$ago($d)` ago\", lt($d, 1.0), \"today\")\n@hours-text = (h) => branch(\"~`round($h)`h\", lt($h, 1.0), \"`round(product($h, 60.0))`min\")\n@take = (xs, n) => fold($xs, [], (acc, x) => branch($acc, lt(cardinality($acc), $n), append($acc, $x)))\n@placed = (rs) => fold($rs, [], (acc, r) => append($acc, {\"r\": $r, \"row\": modulo(cardinality($acc), 3)}))\n@mods = (r) => branch(\"\", lt($r.hours, 1.0), \" tl-garden-hollow\") <> branch(\"\", $r.finish, \" tl-garden-finish\") <> branch(\"\", $r.look, \" tl-garden-look\")\n@tail = (p) => .span(class: \"tl-garden-tail tl-garden-row-`$p.row`\", style: \"left: `$pct($xpos($p.r.age))`; width: `$pct(sum($xpos($p.r.idle), negate($xpos($p.r.age))))`\")\n@px = (x) => format-number($x, 1, \"\") <> \"px\"\n@glyph-style = (p) => \"width: `$px($size($p.r.hours))`; height: `$px($size($p.r.hours))`; margin-\" <> branch(\"left\", gt($xpos($p.r.idle), 72.0), \"right\") <> \": -`$px(quotient($size($p.r.hours), 2.0))`\"\n@item = (p) => .div(class: \"tl-garden-item tl-garden-row-`$p.row`\" <> branch(\"\", gt($xpos($p.r.idle), 72.0), \" tl-garden-flip\"), style: \"left: `$pct($xpos($p.r.idle))`\",\n  .button(class: \"tl-garden-glyph\" <> $mods($p.r), style: $glyph-style($p), title: \"`$p.r.name`: `$hours-text($p.r.hours)`, last active `$when($p.r.idle)`, began `$when($p.r.age)`\", action(\"on-click\", \"buckette:open-bucket\", {\"bucket\": $p.r.id})),\n  .span(class: \"tl-garden-label\", $p.r.name))\n@ticks = [{\"d\": 3650.0, \"t\": \"10 years\"}, {\"d\": 1095.0, \"t\": \"3 years\"}, {\"d\": 365.0, \"t\": \"1 year\"}, {\"d\": 90.0, \"t\": \"3 months\"}, {\"d\": 30.0, \"t\": \"1 month\"}, {\"d\": 7.0, \"t\": \"1 week\"}, {\"d\": 0.5, \"t\": \"now\"}]\n@grid = map($ticks, (t) => .span(class: \"tl-garden-grid\", style: \"left: `$pct($xpos($t.d))`\"))\n@lane = (l) => .section(class: \"tl-garden-lane \" <> $colour($l.i),\n  .h4(class: \"tl-garden-lane-name\", $l.name),\n  .div(class: \"tl-garden-lane-body\", $grid, map($placed($l.rows), (p) => .($tail($p), $item($p)))))\n@quiet = $take(sort-by-descending(filter($rows, (r) => and(gte($r.hours, 2.0), gte($r.idle, 30.0))), (r) => $r.hours), 5)\n@garden = .div(class: \"tl-garden\",\n  .div(class: \"tl-garden-chips\", map($quiet, (r) => .span(class: \"tl-garden-chip \" <> $colour($lane-index($r.lane)), .span(class: \"tl-garden-swatch\"), \" `$r.name` \", .span(class: \"tl-garden-chip-meta\", \"`$hours-text($r.hours)` \\u{00B7} quiet `$ago($r.idle)`\")))),\n  .div(class: \"tl-garden-axis\", map($ticks, (t) => .span(class: \"tl-garden-tick\", style: \"left: `$pct($xpos($t.d))`\", $t.t))),\n  map($lanes, (l) => $lane($l)),\n  .div(class: \"tl-garden-legend\",\n    map($lanes, (l) => .span(class: \"tl-garden-legend-lane \" <> $colour($l.i), .span(class: \"tl-garden-swatch\"), $l.name)),\n    .span(class: \"tl-garden-legend-note\", \"size = hours of work \\u{00B7} position = last activity \\u{00B7} tail = since it began \\u{00B7} hollow = under an hour \\u{00B7} ring = to finish \\u{00B7} gold ring = worth a look\")))\nbranch($garden, eq(cardinality($rows), 0), .p(class: \"tl-garden-empty\", \"No bucket here has the dimension `$dim`.\"))\n"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "How a resource is split across buckets: a bar per bucket for its share of the capacity the buckets hold together, largest first. Use in a Template widget whose clauses select the buckets (for projectz, metadata projectz/kind = feature): import(\"buckette/projectz/slots-per-feature\", {\"buckets\": $ctx.buckets, \"dimension\": \"seconds\"}).rendered. A bucket without the dimension is left out; one without a capacity counts for its balance.",
+    "tlName": "buckette/projectz/slots-per-feature",
+    "tlParameters": [
+      {
+        "tlpDescription": "The buckets to draw, as a Template widget's $ctx.buckets gives them (bucketTitle or bucketId, and bucketResources).",
+        "tlpName": "buckets"
+      },
+      {
+        "tlpDescription": "The dimension that is split, a string such as \"slots\".",
+        "tlpName": "dimension"
+      }
+    ],
+    "tlSource": "@dim = $ctx.dimension\n@amount = (x) => format-number($x, branch(2, eq(real(floor($x)), $x), 0), \",\")\n@size-of = (ra) => branch(real($ra.raCurrent), not(eq(lookup($ra, \"raMaximum\", null), null)), real(lookup($ra, \"raMaximum\", 0)))\n@rows = sort-by-descending(map(filter($ctx.buckets, (b) => has($b.bucketResources, $dim)), (b) => {\n  \"name\": lookup($b, \"bucketTitle\", $b.bucketId),\n  \"size\": branch($size-of(lookup($b.bucketResources, $dim, {})), lt($size-of(lookup($b.bucketResources, $dim, {})), 0.0), 0.0)\n}), (r) => $r.size)\n@total = fold($rows, 0.0, (acc, r) => sum($acc, $r.size))\n@share = (r) => branch(product(100.0, quotient($r.size, $total)), lte($total, 0.0), 0.0)\n@row = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track\", title: \"`$amount($r.size)` of `$amount($total)`\",\n    .span(class: \"tl-bar-fill tl-bar-low\", style: \"width: `format-number($share($r), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", \"`$amount($r.size)` of `$amount($total)` (`format-number($share($r), 0, \",\")` %)\"))\n.div(class: \"tl-bars\",\n  branch(map($rows, (r) => $row($r)), eq(cardinality($rows), 0),\n    .p(class: \"tl-bars-empty\", \"No bucket here has the dimension `$dim`.\")))\n"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "What was used of one dimension, per value of a bucket metadata key: a bar per value for its share of everything used, largest first, with how many buckets it covers. Use in a Template widget: import(\"buckette/projectz/usage-by-class\", {\"buckets\": $ctx.buckets, \"dimension\": \"seconds\", \"class\": \"projectz/class\"}).rendered. Used is the capacity minus what is left (what went below zero where there is no capacity). A bucket without the key is counted under \"unclassified\"; one without the dimension is left out.",
+    "tlName": "buckette/projectz/usage-by-class",
+    "tlParameters": [
+      {
+        "tlpDescription": "The buckets to count, as a Template widget's $ctx.buckets gives them (bucketMetadata and bucketResources).",
+        "tlpName": "buckets"
+      },
+      {
+        "tlpDescription": "The dimension whose use is counted, a string such as \"seconds\".",
+        "tlpName": "dimension"
+      },
+      {
+        "tlpDescription": "The metadata key whose value is the bucket's class, a string such as \"projectz/class\".",
+        "tlpName": "class"
+      }
+    ],
+    "tlSource": "@dim = $ctx.dimension\n@class-key = $ctx.class\n@amount = (x) => format-number($x, branch(2, eq(real(floor($x)), $x), 0), \",\")\n@used-of = (ra) => branch(negate(real($ra.raCurrent)), not(eq(lookup($ra, \"raMaximum\", null), null)), sum(real(lookup($ra, \"raMaximum\", 0)), negate(real($ra.raCurrent))))\n@rows = map(filter($ctx.buckets, (b) => has($b.bucketResources, $dim)), (b) => {\n  \"class\": str(lookup($b.bucketMetadata, $class-key, \"unclassified\")),\n  \"used\": branch($used-of(lookup($b.bucketResources, $dim, {})), lt($used-of(lookup($b.bucketResources, $dim, {})), 0.0), 0.0)\n})\n@names = fold(map($rows, (r) => $r.class), [], (acc, c) => branch(append($acc, $c), gt(cardinality(filter($acc, (x) => eq($x, $c))), 0), $acc))\n@groups = sort-by-descending(map(sort-by($names, (c) => $c), (c) => {\n  \"name\": $c,\n  \"count\": cardinality(filter($rows, (r) => eq($r.class, $c))),\n  \"used\": fold(filter($rows, (r) => eq($r.class, $c)), 0.0, (acc, r) => sum($acc, $r.used))\n}), (g) => $g.used)\n@total = fold($groups, 0.0, (acc, g) => sum($acc, $g.used))\n@share = (g) => branch(product(100.0, quotient($g.used, $total)), lte($total, 0.0), 0.0)\n@buckets-text = (n) => branch(\"`$n` buckets\", eq($n, 1), \"1 bucket\")\n@row = (g) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $g.name),\n  .span(class: \"tl-bar-track\", title: \"`$amount($g.used)` used of `$amount($total)` in all\",\n    .span(class: \"tl-bar-fill tl-bar-low\", style: \"width: `format-number($share($g), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", \"`$amount($g.used)` used (`format-number($share($g), 0, \",\")` %), `$buckets-text($g.count)`\"))\n.div(class: \"tl-bars\",\n  branch(map($groups, (g) => $row($g)), eq(cardinality($rows), 0),\n    .p(class: \"tl-bars-empty\", \"No bucket here has the dimension `$dim`.\")))\n"
+  },
+  {
+    "tlActions": [],
+    "tlDescription": "What is left of each bucket's capacity beside what its plan says should be left today: a bar per bucket, and whether it is on plan, over plan (spending faster) or under plan. Use in a Template widget: import(\"buckette/projectz/burndown\", {\"buckets\": $ctx.buckets, \"dimension\": \"seconds\", \"planned\": \"projectz/planned-days\"}).rendered. The plan's figure is the bucket's age (bucketAgeDays) over the planned days, the metadata value under the key given, a number; a bucket without it says \"no plan\". A bucket without a capacity for the dimension is left out. For the curve over time, put a Series widget beside it.",
+    "tlName": "buckette/projectz/burndown",
+    "tlParameters": [
+      {
+        "tlpDescription": "The buckets to draw, as a Template widget's $ctx.buckets gives them (bucketTitle or bucketId, bucketMetadata, bucketResources, bucketAgeDays).",
+        "tlpName": "buckets"
+      },
+      {
+        "tlpDescription": "The dimension that burns down, a string such as \"seconds\".",
+        "tlpName": "dimension"
+      },
+      {
+        "tlpDescription": "The metadata key holding the planned number of days, a string such as \"projectz/planned-days\".",
+        "tlpName": "planned"
+      }
+    ],
+    "tlSource": "@dim = $ctx.dimension\n@planned-key = $ctx.planned\n@amount = (x) => format-number($x, branch(2, eq(real(floor($x)), $x), 0), \",\")\n@capped = (b) => not(eq(lookup(lookup($b.bucketResources, $dim, {}), \"raMaximum\", null), null))\n@rows = map(filter($ctx.buckets, (b) => $capped($b)), (b) => {\n  \"name\": lookup($b, \"bucketTitle\", $b.bucketId),\n  \"left\": real(lookup($b.bucketResources, $dim, {}).raCurrent),\n  \"cap\": real(lookup($b.bucketResources, $dim, {}).raMaximum),\n  \"age\": real($b.bucketAgeDays),\n  \"planned\": lookup($b.bucketMetadata, $planned-key, null)\n})\n@clamp = (x) => branch($x, lt($x, 0.0), 0.0, gt($x, 100.0), 100.0)\n@pct = (x) => format-number($x, 0, \",\")\n@left-pct = (r) => branch($clamp(product(100.0, quotient($r.left, $r.cap))), lte($r.cap, 0.0), 0.0)\n@has-plan = (r) => branch(gt(real($r.planned), 0.0), eq($r.planned, null), false)\n@plan-pct = (r) => $clamp(product(100.0, sum(1.0, negate(quotient($r.age, real($r.planned))))))\n@gap = (r) => sum($left-pct($r), negate($plan-pct($r)))\n@verdict = (r) => branch(\"on plan\", lt($gap($r), -10.0), \"over plan\", gt($gap($r), 10.0), \"under plan\")\n@level = (r) => branch(\"tl-bar-low\", lt($gap($r), -10.0), \"tl-bar-high\", gt($gap($r), 10.0), \"tl-bar-mid\")\n@with-plan = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track\", title: \"`$amount($r.left)` left of `$amount($r.cap)`; the plan says `$pct($plan-pct($r))` % left on day `$pct($r.age)` of `$pct(real($r.planned))`\",\n    .span(class: \"tl-bar-fill \" <> $level($r), style: \"width: `format-number($left-pct($r), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", \"`$pct($left-pct($r))` % left, plan `$pct($plan-pct($r))` %: `$verdict($r)`\"))\n@without-plan = (r) => .div(class: \"tl-bars-row\",\n  .span(class: \"tl-bars-name\", $r.name),\n  .span(class: \"tl-bar-track\", title: \"`$amount($r.left)` left of `$amount($r.cap)`\",\n    .span(class: \"tl-bar-fill tl-bar-low\", style: \"width: `format-number($left-pct($r), 1, \"\")`%\")),\n  .span(class: \"tl-bars-figure\", \"`$pct($left-pct($r))` % left, no plan\"))\n.div(class: \"tl-bars\",\n  branch(map($rows, (r) => branch($without-plan($r), $has-plan($r), $with-plan($r))), eq(cardinality($rows), 0),\n    .p(class: \"tl-bars-empty\", \"No bucket here has a capacity for the dimension `$dim`.\")))\n"
+  }
+]

@@ -1,0 +1,19 @@
+-- One package per directory, like the tramaj repository:
+--
+--   notifier          the service (library, executable, notifier-unit)
+--   tramaj-libraries  the buckette/* Tramaj libraries, the dialect every
+--                     host evaluates templates with, and the forwarder
+--                     template contract (tramaj-libraries-unit)
+--   crypto-kat        known-answer tests for the primitives the notifier
+--                     uses, run by its boot self-test
+packages: notifier tramaj-libraries crypto-kat
+
+-- The templating language, pinned by commit. The SHA must be reachable
+-- from tramaj's default branch (cabal shallow-clones the branch).
+source-repository-package
+  type: git
+  location: https://github.com/lucasdicioccio/tramaj.git
+  tag: 71121f211395f7e6bdbba2d839977a7caf9d0e83
+  subdir: tramaj-hs
+
+tests: True

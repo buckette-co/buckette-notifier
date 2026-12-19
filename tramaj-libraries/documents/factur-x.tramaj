@@ -1,0 +1,101 @@
+.rsm-CrossIndustryInvoice(
+  "xmlns:rsm": "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100",
+  "xmlns:qdt": "urn:un:unece:uncefact:data:standard:QualifiedDataType:100",
+  "xmlns:ram": "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100",
+  "xmlns:udt": "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100",
+  .rsm-ExchangedDocumentContext(
+    .ram-GuidelineSpecifiedDocumentContextParameter(
+      .ram-ID("urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic")
+    )
+  ),
+  .rsm-ExchangedDocument(
+    .ram-ID($ctx.number),
+    .ram-TypeCode($ctx.typeCode),
+    .ram-IssueDateTime(.udt-DateTimeString(format: "102", $ctx.issueDate)),
+    map($ctx.notes, (n) => .ram-IncludedNote(
+      .ram-Content($n.text),
+      .ram-SubjectCode($n.subject)
+    ))
+  ),
+  .rsm-SupplyChainTradeTransaction(
+    map($ctx.lines, (l) => .ram-IncludedSupplyChainTradeLineItem(
+      .ram-AssociatedDocumentLineDocument(.ram-LineID($l.id)),
+      .ram-SpecifiedTradeProduct(.ram-Name($l.name)),
+      .ram-SpecifiedLineTradeAgreement(
+        .ram-NetPriceProductTradePrice(.ram-ChargeAmount(format-number($l.price, 2, "")))
+      ),
+      .ram-SpecifiedLineTradeDelivery(
+        .ram-BilledQuantity(unitCode: $l.unit, format-number($l.quantity, 4, ""))
+      ),
+      .ram-SpecifiedLineTradeSettlement(
+        .ram-ApplicableTradeTax(
+          .ram-TypeCode("VAT"),
+          .ram-CategoryCode($ctx.vat.category),
+          .ram-RateApplicablePercent(format-number($ctx.vat.rate, 2, ""))
+        ),
+        .ram-BillingSpecifiedPeriod(
+          .ram-StartDateTime(.udt-DateTimeString(format: "102", $l.periodStart)),
+          .ram-EndDateTime(.udt-DateTimeString(format: "102", $l.periodEnd))
+        ),
+        .ram-SpecifiedTradeSettlementLineMonetarySummation(
+          .ram-LineTotalAmount(format-number($l.total, 2, ""))
+        )
+      )
+    )),
+    .ram-ApplicableHeaderTradeAgreement(
+      .ram-SellerTradeParty(
+        .ram-Name($ctx.seller.name),
+        branch(.ram-SpecifiedLegalOrganization(.ram-ID(schemeID: "0002", $ctx.seller.siren)), eq($ctx.seller.siren, ""), ""),
+        .ram-PostalTradeAddress(
+          .ram-PostcodeCode($ctx.seller.postcode),
+          .ram-LineOne($ctx.seller.street),
+          .ram-CityName($ctx.seller.city),
+          .ram-CountryID($ctx.seller.country)
+        ),
+        branch(.ram-URIUniversalCommunication(.ram-URIID(schemeID: $ctx.seller.electronicAddress.scheme, $ctx.seller.electronicAddress.id)), eq($ctx.seller.electronicAddress.id, ""), ""),
+        branch(.ram-SpecifiedTaxRegistration(.ram-ID(schemeID: "VA", $ctx.seller.vatId)), eq($ctx.seller.vatId, ""), "")
+      ),
+      .ram-BuyerTradeParty(
+        .ram-Name($ctx.buyer.name),
+        branch(.ram-SpecifiedLegalOrganization(.ram-ID(schemeID: "0002", $ctx.buyer.siren)), eq($ctx.buyer.siren, ""), ""),
+        .ram-PostalTradeAddress(
+          .ram-PostcodeCode($ctx.buyer.postcode),
+          .ram-LineOne($ctx.buyer.street),
+          .ram-CityName($ctx.buyer.city),
+          .ram-CountryID($ctx.buyer.country)
+        ),
+        branch(.ram-URIUniversalCommunication(.ram-URIID(schemeID: $ctx.buyer.electronicAddress.scheme, $ctx.buyer.electronicAddress.id)), eq($ctx.buyer.electronicAddress.id, ""), ""),
+        branch(.ram-SpecifiedTaxRegistration(.ram-ID(schemeID: "VA", $ctx.buyer.vatId)), eq($ctx.buyer.vatId, ""), "")
+      )
+    ),
+    .ram-ApplicableHeaderTradeDelivery(
+      .ram-ActualDeliverySupplyChainEvent(
+        .ram-OccurrenceDateTime(.udt-DateTimeString(format: "102", $ctx.deliveryDate))
+      )
+    ),
+    .ram-ApplicableHeaderTradeSettlement(
+      branch(.ram-InvoiceReferencedDocument(.ram-IssuerAssignedID($ctx.corrects.number), .ram-FormattedIssueDateTime(.qdt-DateTimeString(format: "102", $ctx.corrects.date))), eq($ctx.corrects.number, ""), ""),
+      .ram-InvoiceCurrencyCode($ctx.currency),
+      .ram-ApplicableTradeTax(
+        .ram-CalculatedAmount(format-number($ctx.vat.amount, 2, "")),
+        .ram-TypeCode("VAT"),
+        branch(.ram-ExemptionReason($ctx.vat.exemptionReason), eq($ctx.vat.exemptionReason, ""), ""),
+        .ram-BasisAmount(format-number($ctx.vat.basis, 2, "")),
+        .ram-CategoryCode($ctx.vat.category),
+        branch(.ram-ExemptionReasonCode($ctx.vat.exemptionReasonCode), eq($ctx.vat.exemptionReasonCode, ""), ""),
+        .ram-RateApplicablePercent(format-number($ctx.vat.rate, 2, ""))
+      ),
+      .ram-SpecifiedTradePaymentTerms(
+        .ram-Description($ctx.paymentTerms),
+        .ram-DueDateDateTime(.udt-DateTimeString(format: "102", $ctx.dueDate))
+      ),
+      .ram-SpecifiedTradeSettlementHeaderMonetarySummation(
+        .ram-LineTotalAmount(format-number($ctx.lineTotal, 2, "")),
+        .ram-TaxBasisTotalAmount(format-number($ctx.taxBasisTotal, 2, "")),
+        .ram-TaxTotalAmount(currencyID: $ctx.currency, format-number($ctx.taxTotal, 2, "")),
+        .ram-GrandTotalAmount(format-number($ctx.grandTotal, 2, "")),
+        .ram-DuePayableAmount(format-number($ctx.duePayable, 2, ""))
+      )
+    )
+  )
+)

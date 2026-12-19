@@ -1,0 +1,51 @@
+.div(
+  .img(src: "buckette-logo.png", width: 36, alt: "buckette"),
+  .h4(.code("buckette®")),
+  .hr(),
+  map($ctx.banners, (b) => .blockquote(.strong($b))),
+  .h1($ctx.typeName, branch(" ", eq($ctx.number, ""), ""), $ctx.number),
+  branch(.p(.strong($ctx.mark)), eq($ctx.mark, ""), ""),
+  .table(
+    .tbody(
+      map($ctx.facts, (f) => .tr(.td(.code($f.label)), .td(.code($f.value))))
+    )
+  ),
+  .table(
+    .thead(.tr(.td(.code(.small($ctx.labels.from))), .td(.code(.small($ctx.labels.billedTo))))),
+    .tbody(.tr(
+      .td(.strong($ctx.seller.name), map($ctx.seller.addressLines, (l) => .span(.br(), $l)), map($ctx.seller.detailLines, (l) => .span(.br(), .small($l)))),
+      .td(.strong($ctx.buyer.name), map($ctx.buyer.addressLines, (l) => .span(.br(), $l)), map($ctx.buyer.detailLines, (l) => .span(.br(), .small($l))))
+    ))
+  ),
+  branch(.p(.small($ctx.buyer.note)), eq($ctx.buyer.note, ""), ""),
+  .h4($ctx.labels.billed),
+  branch(.p(.small($ctx.linesIntro)), eq($ctx.linesIntro, ""), ""),
+  .table(
+    .thead(.tr(
+      .td(.code(.small($ctx.labels.description))),
+      .td(.code(.small($ctx.labels.servicePeriod))),
+      .td(align: "right", .code(.small($ctx.labels.quantity))),
+      .td(align: "right", .code(.small($ctx.labels.unitPrice))),
+      .td(align: "right", .code(.small($ctx.labels.amount)))
+    )),
+    .tbody(
+      map($ctx.lines, (l) => .tr(
+        branch(.td($l.name, .br(), .small($l.regionText)), eq($l.regionText, ""), .td($l.name)),
+        .td(.code($l.periodText)),
+        .td(align: "right", .code($l.quantityText)),
+        .td(align: "right", .code($l.unitPriceText)),
+        .td(align: "right", .code($l.totalText))
+      )),
+      map($ctx.totals, (t) => .tr(
+        .td(branch(.code($t.label), $t.emphasis, .code(.strong($t.label)))),
+        .td(""),
+        .td(""),
+        .td(""),
+        .td(align: "right", branch(.code($t.amount), $t.emphasis, .code(.strong($t.amount))))
+      ))
+    )
+  ),
+  map($ctx.sections, (s) => .div(.h4($s.heading), map($s.paragraphs, (p) => .p($p)))),
+  .hr(),
+  .p(.small($ctx.footer))
+)

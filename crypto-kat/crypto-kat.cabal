@@ -1,0 +1,44 @@
+cabal-version:      3.4
+name:               crypto-kat
+version:            0.1.0.0
+synopsis:           Known-answer tests for the primitives the services use
+description:
+  Published test vectors (a subset of NIST CAVP's .rsp files, RFC 8032's
+  Ed25519 and RFC 7748's X25519 vectors), embedded at build time, and one pure function that runs
+  them through the same library calls budgetz-core, control-plane and the
+  notifier make. Shared by the three packages' unit suites and, later, by
+  their boot self-test and @selftest@ subcommand (CryptoKat.SelfTest). Not a FIPS 140 claim: crypton is not a validated
+  module. See vectors/README.md for where each file comes from.
+license:            Apache-2.0
+build-type:         Simple
+extra-source-files:
+  vectors/*.rsp
+  vectors/*.txt
+  vectors/README.md
+
+common defaults
+  default-language:   GHC2021
+  default-extensions:
+    DerivingStrategies
+    LambdaCase
+    OverloadedStrings
+  ghc-options:        -Wall -Wno-name-shadowing
+
+library
+  import:           defaults
+  hs-source-dirs:   src
+  exposed-modules:
+    CryptoKat
+    CryptoKat.Rsp
+    CryptoKat.SelfTest
+  other-modules:
+    CryptoKat.Vectors
+  build-depends:
+    , base              ^>=4.20
+    , base16-bytestring >=1.0
+    , bytestring        >=0.11
+    , cryptohash-sha256 >=0.11
+    , crypton           >=1.0
+    , file-embed        >=0.0.15
+    , ram               >=0.20
+    , text              >=2.0
